@@ -1,0 +1,14 @@
+def valid_date(date):
+    if not date:
+        return False
+    month, day, year = map(int, date.split('-'))
+    if not (1 <= month <= 12):
+        return False
+    if month in [4, 6, 9, 11] and not (1 <= day <= 30):
+        return False
+    if month == 2:
+        if not (1 <= day <= 29):
+            return False
+    if not (1 <= day <= 31):
+        return False
+    return True

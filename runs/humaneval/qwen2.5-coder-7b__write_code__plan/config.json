@@ -1,0 +1,10 @@
+{
+  "dataset": "humaneval",
+  "model": "qwen2.5-coder:7b",
+  "tools": "write_code",
+  "plan": true,
+  "max_steps": 6,
+  "temperature": 0,
+  "num_ctx": 16384,
+  "num_predict": 4096
+}

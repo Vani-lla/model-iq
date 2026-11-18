@@ -1,0 +1,10 @@
+{
+  "dataset": "classeval",
+  "model": "qwen2.5:3b-instruct-q8_0",
+  "tools": "write_code+run_tests+run_python",
+  "plan": true,
+  "max_steps": 6,
+  "temperature": 0,
+  "num_ctx": 16384,
+  "num_predict": 4096
+}

@@ -1,0 +1,31 @@
+{
+  "humaneval": {
+    "n": 164,
+    "hidden_pass": 164,
+    "with_visible": 75,
+    "visible_all_pass": 66,
+    "mean_visible": 1.0731707317073171,
+    "steps": 1.0,
+    "errors": {
+      "ok": 0
+    }
+  },
+  "classeval": {
+    "n": 100,
+    "hidden_pass": 90,
+    "with_visible": 93,
+    "visible_all_pass": 37,
+    "mean_visible": 9.52,
+    "steps": 4.1,
+    "errors": {
+      "ok": 0,
+      "failed:CalendarTestGetUpcomingEvents": 1,
+      "failed:DataStatistics4TestCorrelationCoefficient": 1,
+      "ModuleNotFoundError": 4,
+      "failed:IpUtilTestGetHostname": 1,
+      "failed:JSONProcessorTestWriteJson": 1,
+      "failed:KappaCalculatorTestKappa": 1,
+      "KeyError": 1
+    }
+  }
+}

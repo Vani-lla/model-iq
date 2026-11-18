@@ -1,0 +1,1 @@
+FIX = """Add more test cases for vowels_count function:\n\t>>> vowels_count('abcde')\n\tExpected: 2\n\tActual: 2\n\t\n\t>>> vowels_count('ACEDY')\n\tExpected: 3\n\tActual: 3\n\t\n\t>>> vowels_count('hello')\n\tExpected: 2\n\tActual: 2\n\t\n\t>>> vowels_count('world')\n\tExpected: 1\n\tActual: 1\n"""

@@ -1,0 +1,8 @@
+def split_words(txt):
+    if any(char.isspace() for char in txt):
+        return txt.split()
+    elif ',' in txt:
+        return txt.split(',
+')
+    else:
+        return sum(1 for char in txt if char.islower() and ord(char) % 2 != 0)

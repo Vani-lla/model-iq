@@ -1,0 +1,2 @@
+def odd_count(lst):
+    return [f"the number of odd elements {len([int(digit) for digit in string if int(digit) % 2 != 0])}n the str{len(string)}ng {len(string)} of the {len(string)}nput." for string in lst]}

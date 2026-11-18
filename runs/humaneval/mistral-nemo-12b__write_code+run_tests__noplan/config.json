@@ -1,0 +1,10 @@
+{
+  "dataset": "humaneval",
+  "model": "mistral-nemo:12b",
+  "tools": "write_code+run_tests",
+  "plan": false,
+  "max_steps": 6,
+  "temperature": 0,
+  "num_ctx": 16384,
+  "num_predict": 4096
+}

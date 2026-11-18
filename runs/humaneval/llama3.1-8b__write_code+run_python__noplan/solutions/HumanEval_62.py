@@ -1,0 +1,1 @@
+def derivative(xs: list):\n    return [i * xs[i + 1] for i in range(len(xs) - 1)]\n\n# Test cases\nprint(derivative([3, 1, 2, 4, 5]))\nprint(derivative([1, 2, 3]))

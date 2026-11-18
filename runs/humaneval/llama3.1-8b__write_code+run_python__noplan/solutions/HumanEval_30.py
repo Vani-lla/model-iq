@@ -1,0 +1,1 @@
+def get_positive(l: list):\n    return [i for i in l if i > 0]\n

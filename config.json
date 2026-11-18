@@ -1,0 +1,16 @@
+{
+  "datasets": ["humaneval", "classeval"],
+  "models": ["qwen2.5:3b-instruct-q8_0", "qwen2.5-coder:7b", "qwen2.5-coder:14b", "llama3.1:8b", "mistral-nemo:12b"],
+  "tools": [
+    ["write_code"],
+    ["write_code", "run_tests"],
+    ["write_code", "run_python"],
+    ["write_code", "run_tests", "run_python"]
+  ],
+  "plan": [false, true],
+  "max_steps": 6,
+  "temperature": 0,
+  "num_ctx": 16384,
+  "num_predict": 4096,
+  "limit": 0
+}

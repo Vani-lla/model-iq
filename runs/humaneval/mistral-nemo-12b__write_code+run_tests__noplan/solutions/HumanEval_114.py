@@ -1,0 +1,3 @@
+def minSubArraySum(nums):
+    
+    pass

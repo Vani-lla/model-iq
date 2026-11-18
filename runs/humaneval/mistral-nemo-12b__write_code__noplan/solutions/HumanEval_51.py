@@ -1,0 +1,10 @@
+def remove_vowels(text):
+    vowels = 'aeiouAEIOU'
+    return ''.join(char for char in text if char not in vowels)
+
+print(remove_vowels(''))
+print(remove_vowels('abcdef\nghijklm'))
+print(remove_vowels('abcdef'))
+print(remove_vowels('aaaaa'))
+print(remove_vowels('aaBAA'))
+print(remove_vowels('zbcd'))
