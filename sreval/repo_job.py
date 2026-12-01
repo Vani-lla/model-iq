@@ -1,9 +1,15 @@
 import ast
 import json
+import re
 import subprocess
 import sys
 import textwrap
 import time
+
+
+NOISE = re.compile(r"Deprecat|^\s*!!\s*$|\*{10}|PEP 517|pip install --use-pep517|fetch_build_eggs|warning: no previously-included|"
+                   r"^\s*(running|writing|reading|copying|creating|adding|removing|Searching|Best match|Processing|Installed|"
+                   r"Finished processing|hard linking|making hard links)\b")
 
 
 def replace_function(job):
@@ -65,7 +71,9 @@ def main():
             status = "timeout"
             runs.append(f"{selector}: timeout")
             break
-        runs.append(f"{selector}: exit {p.returncode}\n{(p.stdout + p.stderr)[-2000:]}")
+        output = "\n".join(l for l in (p.stdout + p.stderr).splitlines() if l.strip() and not NOISE.search(l))
+        entry = f"{selector}: exit {p.returncode}\n{output[-2500:]}"
+        runs.insert(0, entry) if p.returncode else runs.append(entry)
         if p.returncode != 0 and status == "pass":
             status = "fail" if p.returncode == 1 else "error"
     print(json.dumps({"status": status, "detail": "\n\n".join(runs)[-3000:]}))
