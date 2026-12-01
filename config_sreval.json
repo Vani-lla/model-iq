@@ -1,0 +1,16 @@
+{
+  "sreval_commit": "6cf948d69427687bf61042640223d5b318f7bc4c",
+  "image": "sreval:smoke",
+  "models": ["qwen3-coder:30b", "glm-4.7-flash"],
+  "conditions": ["plain", "cc_full", "cc_nobash", "cc_write"],
+  "subset": "all",
+  "temperature": 0,
+  "seed": 0,
+  "num_ctx": 32768,
+  "num_predict": 4096,
+  "think": false,
+  "max_calls": 20,
+  "turn_seconds": 300,
+  "compact_at": 0.7,
+  "eval_timeout": 60
+}

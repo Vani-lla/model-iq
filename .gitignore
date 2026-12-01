@@ -3,3 +3,7 @@ data/
 runs/*/*/traces/
 logs/
 runs_old_prompt/
+runs/**/workspace/
+runs/sreval/
+runs/sreval_smoke_v1/
+runs/sreval_repo_test32k/
