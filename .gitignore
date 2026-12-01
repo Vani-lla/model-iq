@@ -7,3 +7,4 @@ runs/**/workspace/
 runs/sreval/
 runs/sreval_smoke_v1/
 runs/sreval_repo_test32k/
+runs/sreval_repo_base_partial/

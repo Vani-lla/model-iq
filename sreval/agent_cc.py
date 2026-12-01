@@ -148,7 +148,13 @@ def extract_function(task, workspace):
     return (workspace / "solution.py").read_text()
 
 
-def run_task(task, llm, condition, cfg, task_dir, prepare=prepare_function, extract=extract_function):
+def restore_function(task, workspace, turn):
+    path = workspace / "solution.py"
+    path.write_text(turn.solution.rstrip("\n") + "\n")
+    return path
+
+
+def run_task(task, llm, condition, cfg, task_dir, prepare=prepare_function, extract=extract_function, restore=restore_function):
     workspace = task_dir / "workspace"
     shutil.rmtree(workspace, ignore_errors=True)
     workspace.mkdir(parents=True)
@@ -168,12 +174,14 @@ def run_task(task, llm, condition, cfg, task_dir, prepare=prepare_function, extr
             compacted = compact(messages, cfg["compact_at"] * cfg["num_ctx"])
             messages, trace, end = run_agent(graph, messages, cfg)
             code = extract(task, workspace)
-            yield turn, code, {
+            ev = yield turn, code, {
                 "end_reason": end,
                 **summarize(llm_log(trace), tool_log(trace), session.bash_log, session.edit_failures, session.truncated),
                 "solution_changed": code != before,
                 "seconds": round(time.time() - start, 1),
                 "compacted": compacted,
             }, trace
+            if cfg.get("reset_on_fail") and ev["status"] != "pass":
+                session.read.discard(restore(task, workspace, turn).resolve())
     finally:
         sandbox.stop()

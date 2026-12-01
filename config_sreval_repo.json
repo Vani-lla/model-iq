@@ -15,5 +15,6 @@
   "max_calls": 20,
   "turn_seconds": 300,
   "compact_at": 0.7,
+  "reset_on_fail": true,
   "eval_timeout": 60
 }

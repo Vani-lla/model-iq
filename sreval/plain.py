@@ -23,12 +23,16 @@ def run_task(task, llm, condition, cfg, task_dir, prompt=function_prompt, system
             reply = invoke(llm, messages)
         except Exception as e:
             info["end_reason"] = "model_error"
-            yield turn, code, {**info, **summarize([], [], []), "error": str(e), "seconds": round(time.time() - start, 1)}, messages
+            ev = yield turn, code, {**info, **summarize([], [], []), "error": str(e), "seconds": round(time.time() - start, 1)}, messages
+            if cfg.get("reset_on_fail"):
+                code = turn.solution
             continue
         blocks = FENCE.findall(reply.content)
         if blocks:
             code = blocks[-1].strip() + "\n"
         else:
             info["protocol_failure"] = True
-        yield turn, code, {**info, **summarize(llm_log([reply]), [], []),
-                           "seconds": round(time.time() - start, 1)}, messages + [reply]
+        ev = yield turn, code, {**info, **summarize(llm_log([reply]), [], []),
+                                "seconds": round(time.time() - start, 1)}, messages + [reply]
+        if cfg.get("reset_on_fail") and ev["status"] != "pass":
+            code = turn.solution

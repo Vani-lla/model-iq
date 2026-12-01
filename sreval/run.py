@@ -103,7 +103,12 @@ def main():
                     continue
                 task_dir = out / task.hash_id
                 task_dir.mkdir(exist_ok=True)
-                for turn, code, info, trace in runner(task, llm, condition, cfg, task_dir):
+                turns, ev = runner(task, llm, condition, cfg, task_dir), None
+                while True:
+                    try:
+                        turn, code, info, trace = turns.send(ev)
+                    except StopIteration:
+                        break
                     (task_dir / f"turn_{turn.turn_num}.py").write_text(code)
                     eval_start = time.time()
                     if info["end_reason"] == "model_error":
@@ -113,7 +118,8 @@ def main():
                     info["eval_seconds"] = round(time.time() - eval_start, 1)
                     row = {"config": condition, "model": model, "hash_id": task.hash_id, "mt_id": task.mt_id, "task_id": task.task_id,
                            "turn": turn.turn_num, "total_turns": len(task.turns), "status": ev["status"],
-                           "eval_detail_tail": ev["detail"], **info}
+                           "eval_detail_tail": ev["detail"], **info,
+                           "reset_to_reference": bool(cfg.get("reset_on_fail")) and ev["status"] != "pass" and turn.turn_num < len(task.turns)}
                     with results.open("a") as f:
                         f.write(json.dumps(row) + "\n")
                     (out / "traces" / f"{task.hash_id}_turn{turn.turn_num}.json").write_text(json.dumps(messages_to_dict(trace), indent=1))

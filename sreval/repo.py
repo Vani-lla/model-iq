@@ -145,6 +145,17 @@ def prepare(task, workspace, names):
     return repo_agent_system(names, task)
 
 
+def restore(task, workspace, turn):
+    lines = source_lines(task)
+    start = task.signature[0] - 1
+    while start > 0 and lines[start - 1].strip().startswith("@"):
+        start -= 1
+    code = textwrap.indent(textwrap.dedent(turn.solution).rstrip("\n") + "\n", " " * max(task.indent - 4, 0))
+    path = workspace / task.file
+    path.write_text("".join(lines[:start] + [code] + lines[task.body[1]:]))
+    return path
+
+
 def extract(task, workspace):
     source = (workspace / task.file).read_text()
     try:
@@ -193,7 +204,7 @@ def plain_prompt(task, turn, previous):
 
 
 RUNS = Path("runs/sreval_repo")
-agent_run = partial(agent_cc.run_task, prepare=prepare, extract=extract)
+agent_run = partial(agent_cc.run_task, prepare=prepare, extract=extract, restore=restore)
 plain_run = partial(plain.run_task, prompt=plain_prompt, system=None)
 
 
