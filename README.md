@@ -43,9 +43,9 @@ Interrupted runs resume where they stopped.
 **Only one model was tested: `qwen3-coder:30b`.** One seed, temperature 0. The results below say nothing about other models, and the conclusions may not carry over to stronger ones.
 
 Multi-turn code editing on SR-Eval's 89 repository-level Python tasks (377 turns), one run per task. Conditions:
-- `plain`: no tools, previous code plus the new instruction in one prompt.
-- `cc_full`: `Bash`, `Read`, `Grep`, `Glob`, `Edit`.
-- `cc_nobash`: the same without `Bash`.
+- `plain`: no tools and no agent loop. Each turn is one prompt with the file context, the current code and the new instruction, and the model answers with the full function. One call per turn, about 2.9k input tokens.
+- `cc_full`: a Claude-Code-style agent with `Bash`, `Read`, `Grep`, `Glob` and `Edit`. It explores the repository, edits the file and runs tests in a sandbox, looping until it stops calling tools (at most 20 calls or 300 s per turn). About 8.5 calls and 148k input tokens per turn.
+- `cc_nobash`: the same agent without `Bash`. It can read and edit but cannot run anything, so it gets no feedback on its own code. About 4.3 calls per turn.
 - `cc_write` (whole-file `Write` instead of `Edit`) was **not run**.
 
 After a failed turn the next turn starts from that turn's reference solution (`reset_on_fail`), so the numbers are not comparable to the paper's base context. Full plan in `PLAN_sreval_claude_code_harness.md`, per-condition table in `runs/sreval_repo/report.md`.
@@ -83,6 +83,23 @@ The differences between conditions are small compared with the uncertainty. Resa
 | cc_nobash | 45.5% | 19.4% |
 
 When the model continues from its own working code, the three conditions are close. The agents fall behind after a reset.
+
+### Why the agents lose after a reset
+
+After a reset the workspace holds the reference for the previous turn, so passing needs a real change. Plain must output code, so it always attempts one. An agent can end its turn without changing anything.
+
+| | turns after a reset | no successful `Edit` | pass rate of those | pass rate when it edited |
+|---|---|---|---|---|
+| plain | 194 | always writes code | - | 36% overall |
+| cc_full | 201 | 46 (23%) | 3 of 46 | 52 of 155 (34%) |
+| cc_nobash | 211 | 74 (35%) | 3 of 74 | 38 of 137 (28%) |
+
+- When the agent does edit, it passes about as often as plain (34% against 36% for `cc_full`). Most of the gap comes from the turns without an edit.
+- Why it does not edit: it declares success with no tool call (for example "I've successfully implemented the method" with the file unchanged, 19 one-call turns in `cc_full`), or its first `Edit` is rejected because a reset marks the file unread and the harness requires a `Read` first (64 errors), or it repeats an identical edit (42 errors), or it hits the call or time limit (10.9% of `cc_full` turns).
+- `cc_nobash` is worst because it cannot run the tests and ends turns without an edit more often (35% against 23%).
+- After a passing turn, 57% of agent turns make no edit and still pass 42% of the time, because the existing code often already satisfies the next instruction. Not editing is harmless there and costly after a reset.
+
+This is an explanation supported by edit counts and a read of failing traces. No intervention was run to confirm it, and the harness rules and the model's habit of declaring success cannot be separated here.
 
 ### The edit tool may be holding the agents back
 
