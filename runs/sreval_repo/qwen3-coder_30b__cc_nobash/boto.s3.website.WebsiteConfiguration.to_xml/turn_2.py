@@ -1,0 +1,11 @@
+def to_xml(self):
+    parts = []
+    if self.suffix:
+        parts.append(tag('IndexDocument', tag('Suffix', self.suffix)))
+    if self.error_key:
+        parts.append(tag('ErrorDocument', tag('Key', self.error_key)))
+    if self.redirect_all_requests_to:
+        parts.append(self.redirect_all_requests_to.to_xml())
+    if self.routing_rules:
+        parts.append(self.routing_rules.to_xml())
+    return tag('WebsiteConfiguration', '\n'.join(parts))

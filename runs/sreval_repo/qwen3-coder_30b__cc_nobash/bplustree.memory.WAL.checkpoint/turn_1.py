@@ -1,0 +1,20 @@
+def checkpoint(self):
+    """Finalize and close the Write-Ahead Log, handling data and resource cleanup.
+
+    Returns:
+        Generator of (page, page_data) tuples for committed pages that need to be 
+        written to the main file.
+    """
+    # Yield all committed pages for writing to the main file
+    for page, page_start in self._committed_pages.items():
+        page_data = read_from_file(self._fd, page_start,
+                                   page_start + self._page_size)
+        yield page, page_data
+
+    # Clear the committed pages after yielding them
+    self._committed_pages.clear()
+
+    # Reset the WAL for a new session
+    self._not_committed_pages.clear()
+    self._fd.seek(0)
+    self._create_header()

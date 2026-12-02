@@ -1,0 +1,42 @@
+@classmethod
+def load(cls, dirname=None, locales=None, domain=DEFAULT_DOMAIN):
+    """Load a translation catalog from a specified directory using a given list of locales and a message domain.
+
+    :param dirname: The directory path to load translations from
+    :param locales: A list of locale names to try
+    :param domain: The message domain to use
+    :return: A Translations instance
+    """
+    if dirname is None:
+        return cls()
+
+    if locales is None:
+        locales = ['en']
+
+    translations = cls()
+    translations._catalog = {}
+
+    # Ensure locales is a list
+    if not isinstance(locales, (list, tuple)):
+        locales = [locales]
+
+    for locale_name in locales:
+        # Try to find the locale directory
+        locale_dir = os.path.join(dirname, locale_name)
+        if not os.path.isdir(locale_dir):
+            continue
+
+        messages_dir = os.path.join(locale_dir, 'LC_MESSAGES')
+        if not os.path.isdir(messages_dir):
+            continue
+
+        # Look for .mo files in the messages directory
+        for filename in os.listdir(messages_dir):
+            if filename.endswith('.mo'):
+                filepath = os.path.join(messages_dir, filename)
+                with open(filepath, 'rb') as fp:
+                    # Create a new translations object for this file
+                    domain_translations = cls(fp, domain)
+                    translations.add(domain_translations)
+
+    return translations

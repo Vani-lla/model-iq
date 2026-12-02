@@ -1,0 +1,14 @@
+def parse_tweets(raw_tweets, source, now=None):
+    """Parse a list of raw tweet lines into Tweet objects."""
+    from twtxt.models import Tweet
+
+    tweets = []
+    for raw_tweet in raw_tweets:
+        try:
+            tweet = parse_tweet(raw_tweet, source, now)
+            tweets.append(tweet)
+        except (ValueError, TypeError) as e:
+            logger.debug("Skipping invalid tweet: {}".format(e))
+            continue
+
+    return tweets

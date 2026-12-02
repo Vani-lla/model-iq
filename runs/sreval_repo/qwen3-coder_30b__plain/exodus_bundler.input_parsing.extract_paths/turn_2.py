@@ -1,0 +1,18 @@
+def extract_paths(content, existing_only=True):
+    lines = [line.strip() for line in content.splitlines() if len(line.strip())]
+    if not len(lines):
+        return lines
+
+    # The strace output will start with the exec call of its argument.
+    strace_mode = extract_exec_path(lines[0]) is not None
+    if not strace_mode:
+        return lines
+
+    # Extract files from `open()`, `openat()`, `exec()` and `stat()` calls.
+    paths = set()
+    for line in lines:
+        path = extract_exec_path(line) or extract_open_path(line) or extract_stat_path(line)
+        if path:
+            paths.add(path)
+
+    return list(paths)

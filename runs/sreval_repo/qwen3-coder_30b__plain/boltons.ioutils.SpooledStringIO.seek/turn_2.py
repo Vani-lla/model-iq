@@ -1,0 +1,28 @@
+def seek(self, pos, mode=0):
+    self._checkClosed()
+    
+    if mode == 0:  # os.SEEK_SET - from the beginning
+        self.buffer.seek(0)
+        self._traverse_codepoints(0, pos)
+        self._tell = pos
+    elif mode == 1:  # os.SEEK_CUR - from current position
+        current_pos = self.tell()
+        target_pos = current_pos + pos
+        if target_pos < 0:
+            raise ValueError("Seek before beginning")
+        self.buffer.seek(0)
+        self._traverse_codepoints(0, target_pos)
+        self._tell = target_pos
+    elif mode == 2:  # os.SEEK_END - from the end
+        total_length = self.len
+        target_pos = total_length + pos
+        if target_pos < 0:
+            raise ValueError("Seek before beginning")
+        self.buffer.seek(0)
+        self._traverse_codepoints(0, target_pos)
+        self._tell = target_pos
+    else:
+        raise ValueError(
+            "Invalid whence ({0}, should be 0, 1, or 2)".format(mode)
+        )
+    return self.tell()

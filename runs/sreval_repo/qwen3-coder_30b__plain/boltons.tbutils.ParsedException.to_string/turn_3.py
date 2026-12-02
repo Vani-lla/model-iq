@@ -1,0 +1,15 @@
+def to_string(self):
+    lines = [u'Traceback (most recent call last):']
+
+    for frame in self.frames:
+        lines.append(u'  File "%s", line %s, in %s' % (frame['filepath'],
+                                                       frame['lineno'],
+                                                       frame['funcname']))
+        source_line = frame.get('source_line')
+        if source_line:
+            lines.append(u'    %s' % (source_line,))
+    
+    # Add exception type and message at the end
+    lines.append(u'%s: %s' % (self.exc_type, self.exc_msg))
+    
+    return u'\n'.join(lines)

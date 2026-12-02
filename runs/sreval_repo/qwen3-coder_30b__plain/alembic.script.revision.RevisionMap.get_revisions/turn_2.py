@@ -1,0 +1,26 @@
+def get_revisions(
+    self, id_: Optional[_GetRevArg]
+) -> Tuple[Optional[_RevisionOrBase], ...]:
+
+    if id_ is None:
+        return (None,)
+
+    if isinstance(id_, str):
+        if id_ == "base":
+            return ("base",)
+        else:
+            return (self._revision_map.get(id_),)
+    elif isinstance(id_, collections.abc.Iterable):
+        # Handle iterable inputs (list, tuple, etc.)
+        result = []
+        for item in id_:
+            if item is None:
+                result.append(None)
+            elif item == "base":
+                result.append("base")
+            else:
+                result.append(self._revision_map.get(item))
+        return tuple(result)
+    else:
+        # For other types, treat as single identifier
+        return (self._revision_map.get(id_),)

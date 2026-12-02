@@ -1,0 +1,22 @@
+def disconnect(self, receiver=None, name=None, sender=None):
+    if receiver is not None:
+        # Remove by receiver function reference
+        self._receiver_list = [
+            (n, r, s) for n, r, s in self._receiver_list
+            if r != receiver
+        ]
+        # Update _receivers set - rebuild it since we don't know which specific entries to remove
+        new_receivers = set()
+        for n, r, s in self._receiver_list:
+            new_receivers.add((n, s))
+        self._receivers = new_receivers
+    elif name is not None or sender is not None:
+        # Remove by name and/or sender
+        key = (name, sender)
+        if key in self._receivers:
+            self._receivers.remove(key)
+            # Remove all matching receivers from the list
+            self._receiver_list = [
+                (n, r, s) for n, r, s in self._receiver_list
+                if not (n == name and s == sender)
+            ]

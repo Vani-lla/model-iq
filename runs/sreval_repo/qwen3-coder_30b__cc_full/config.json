@@ -1,0 +1,37 @@
+{
+  "model": "qwen3-coder:30b",
+  "condition": "cc_full",
+  "digest": "06c1097efce0431c2045fe7b2e5108366e43bee1b4603a7aded8f21689e90bca",
+  "git_commit": "7adbd60e3b4646d993ccce34364a0e3c4c681f40",
+  "image_id": "sha256:9e59463396789701589172a5a28595394d05d4b8d728b368382182ffc3d0136b",
+  "start_time": "2026-12-02T01:23:44",
+  "sreval_commit": "6cf948d69427687bf61042640223d5b318f7bc4c",
+  "deveval_commit": "02e768c172171fc17c96e5366381232cab77d6c4",
+  "image": "sreval-repo:base",
+  "models": [
+    "qwen3-coder:30b"
+  ],
+  "conditions": [
+    "plain",
+    "cc_full",
+    "cc_nobash",
+    "cc_write"
+  ],
+  "subset": "all",
+  "temperature": 0,
+  "seed": 0,
+  "num_ctx": 65536,
+  "num_predict": 4096,
+  "think": false,
+  "ollama_env": {
+    "OLLAMA_FLASH_ATTENTION": "1",
+    "OLLAMA_KV_CACHE_TYPE": "q8_0"
+  },
+  "ollama_log": "logs/ollama.log",
+  "max_calls": 20,
+  "turn_seconds": 300,
+  "compact_at": 0.7,
+  "reset_on_fail": true,
+  "eval_timeout": 60,
+  "kv_cache": "size = 3264.00 MiB ( 65536 cells,  48 layers,  1/1 seqs), K (q8_0): 1632.00 MiB, V (q8_0): 1632.00 MiB"
+}

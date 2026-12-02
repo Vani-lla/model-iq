@@ -1,0 +1,29 @@
+def get_revisions(self, id_):
+    if isinstance(id_, (list, tuple, set, frozenset)):
+        return sum([self.get_revisions(id_elem) for id_elem in id_], ())
+    else:
+        resolved_id, branch_label = self._resolve_revision_number(id_)
+        if len(resolved_id) == 1:
+            try:
+                rint = int(resolved_id[0])
+                if rint < 0:
+                    # branch@-n -> walk down from heads
+                    select_heads = self.get_revisions("heads")
+                    if branch_label is not None:
+                        select_heads = tuple(
+                            head
+                            for head in select_heads
+                            if branch_label
+                            in is_revision(head).branch_labels
+                        )
+                    return tuple(
+                        self._walk(head, steps=rint)
+                        for head in select_heads
+                    )
+            except ValueError:
+                # couldn't resolve as integer
+                pass
+        return tuple(
+            self._revision_for_ident(rev_id, branch_label)
+            for rev_id in resolved_id
+        )
