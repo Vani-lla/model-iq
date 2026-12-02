@@ -52,6 +52,8 @@ After a failed turn the next turn starts from that turn's reference solution (`r
 
 ### Accuracy against tokens
 
+![Pass rate by turn](figures/pass_by_turn.png)
+
 | condition | pass rate | avg_acc | fully completed | median tokens per task | turn 1 pass | median tokens at turn 1 |
 |---|---|---|---|---|---|---|
 | plain | 34.5% | 36.5% | 2/89 | 11k | 21.3% | 2.6k |
@@ -62,6 +64,8 @@ Tokens are input plus output summed over all LLM calls of a task. Agents re-read
 
 ### Pareto front
 
+![Pass rate against median tokens per task](figures/pareto.png)
+
 On the whole task, `plain` is the only point on the front: it has the highest pass rate and uses 15 to 45 times fewer tokens than the agents. `cc_nobash` and `cc_full` are both dominated.
 
 On turn 1 alone the picture is different. Agents gain about 10 points (30-31% against 21%), and `cc_nobash` gets nearly all of that for a quarter of `cc_full`'s tokens. So on turn 1 `plain` and `cc_nobash` are both on the front, and `cc_full` is dominated by `cc_nobash`.
@@ -69,6 +73,8 @@ On turn 1 alone the picture is different. Agents gain about 10 points (30-31% ag
 The differences between conditions are small compared with the uncertainty. Resampling tasks, plain minus `cc_full` is +2.8 points (95% CI -1.3 to +7.1) and `cc_full` minus `cc_nobash` is +4.3 (-1.1 to +9.5). Only plain against `cc_nobash` (+7.2, 1.6 to 12.9) excludes zero.
 
 ### The agents lose after a reset
+
+![Turns 2+ after a pass or a reset](figures/after_reset.png)
 
 | condition | turn 2+ after a passing turn | turn 2+ after a failed turn (reset) |
 |---|---|---|
@@ -79,6 +85,8 @@ The differences between conditions are small compared with the uncertainty. Resa
 When the model continues from its own working code, the three conditions are close. The agents fall behind after a reset.
 
 ### The edit tool may be holding the agents back
+
+![Edit tool errors in cc_full](figures/edit_errors.png)
 
 27.6% of `cc_full`'s 518 `Edit` calls returned an error:
 - 64: `file must be Read before editing`. The harness requires a `Read` first, and a reset marks the file unread, so the first `Edit` after a reset often fails.
@@ -92,4 +100,5 @@ Turns with an `Edit` error passed 27.5% of the time, against 36.4% for turns who
 ./start_ollama.sh
 python -m sreval.run --bench repo --models qwen3-coder:30b
 python -m sreval.report --bench repo
+python -m sreval.figures   # needs matplotlib; writes figures/
 ```
